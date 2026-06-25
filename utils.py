@@ -13,14 +13,15 @@ asi.init("C:\\Users\\astrotech\\Documents\\astrotech_2026\\ASICamera2.dll")
 num_cameras = asi.get_num_cameras() 
 print(f"Number of cameras found: {num_cameras} (Hopefully > 0)") 
 
-#Test printing the camera temperature
-camera = asi.Camera(0)
+for camera_id in range(num_cameras):
+    #Test printing the camera temperature
+    camera = asi.Camera(camera_id)
 
-# Turn on cooling and set target temperature to 20C
-camera.set_control_value(asi.ASI_TARGET_TEMP, 20)  # target temperature
-camera.set_control_value(asi.ASI_COOLER_ON, 1)       # turn cooler on
+    # Turn on cooling and set target temperature to 20C
+    camera.set_control_value(asi.ASI_TARGET_TEMP, 20)  # target temperature
+    camera.set_control_value(asi.ASI_COOLER_ON, 1)       # turn cooler on
 
-def acquire_images(tint, Ncoadd, outdir=None, prefix="image", gain_dB=20, verbose=True):
+def acquire_images(tint, Ncoadd, outdir=None, prefix="image", gain_dB=20, verbose=True,camera_id = 0):
     """
     Acquire a series of images from a ZWO ASI camera using zwoasi.
 
@@ -41,6 +42,8 @@ def acquire_images(tint, Ncoadd, outdir=None, prefix="image", gain_dB=20, verbos
         Camera gain in dB.
     verbose : Bool
         Print temperature, med value, etc.
+    camera_id : int
+        ID of the camera when more than one cameras are plugged in.
 
     Returns
     -------
@@ -67,6 +70,10 @@ def acquire_images(tint, Ncoadd, outdir=None, prefix="image", gain_dB=20, verbos
     num_cameras = asi.get_num_cameras()
     if num_cameras == 0:
         raise RuntimeError("No cameras detected.")
+    
+    camera = asi.Camera(camera_id)
+    if verbose:
+        print(f"Camera id {camera_id} selected.")
 
     # Connect to first camera
     camera_info = camera.get_camera_property()
